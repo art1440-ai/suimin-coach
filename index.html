@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10264a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="睡眠ノート">
+  <meta name="description" content="睡眠時間と日中の眠気を記録するアプリ">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>睡眠ノート</title>
+</head>
+<body>
+  <div class="sky-glow" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">☾</div>
+    <div><p class="eyebrow">YOUR SLEEP JOURNAL</p><h1>睡眠ノート</h1></div>
+    <span class="star" aria-hidden="true">✦</span>
+    <button class="settings-button" id="open-settings" type="button" aria-label="設定を開く" title="設定">⚙</button>
+  </header>
+
+  <main>
+    <section class="tab-panel active" id="tab-home" data-tab-panel="home" aria-labelledby="home-title">
+      <section class="welcome">
+        <div class="welcome-copy">
+          <p class="eyebrow">TONIGHT, TAKE IT EASY</p>
+          <h2 id="home-title">今日の自分を、<br>やさしく見つめよう。</h2>
+          <p>小さな記録が、明日の元気につながる。</p>
+        </div>
+        <div class="moon-art" aria-hidden="true"><span>☾</span><i>✦</i><b>·</b></div>
+      </section>
+      <section class="panel home-level-panel">
+        <div class="home-level-top"><div><p class="eyebrow">YOUR JOURNEY</p><h2>いまの成長</h2></div><span class="home-level-badge" id="level-number">Lv.1</span></div>
+        <div class="level-line"><strong id="exp-total">0 EXP</strong><span id="exp-next" class="home-exp-next">次のレベルまであと300 EXP</span></div>
+        <div class="exp-track"><div id="exp-fill" class="exp-fill"></div></div>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">TODAY</p><h2>今日の睡眠状況</h2></div><span class="date-pill" id="today"></span></div>
+        <div class="today-summary" id="today-summary"><p class="empty">まだ今日の記録はありません。記録タブから入力してみよう。</p></div>
+        <button class="secondary-button" type="button" data-go="record">睡眠を記録する</button>
+      </section>
+      <section class="panel weekly-panel">
+        <div class="section-heading"><div><p class="eyebrow">LAST 7 DAYS</p><h2>最近7日間のふり返り</h2></div><span class="history-icon">✧</span></div>
+        <div id="weekly-summary" class="weekly-summary"><p class="empty">記録が増えると、ここに1週間のまとめが表示されるよ。</p></div>
+      </section>
+      <section class="panel advice-panel">
+        <div class="section-heading"><div><p class="eyebrow">A LITTLE SUPPORT</p><h2>今日のアドバイス</h2></div><span class="sparkle">✧</span></div>
+        <p id="advice-text">今日の記録を保存してから、アドバイスを見てみよう。</p>
+        <button class="secondary-button" id="advice-button" type="button">アドバイスを見る</button>
+        <p class="fine-print">※医療的な診断ではありません。強い眠気が続くときは、保護者や医療専門家に相談してください。</p>
+      </section>
+    </section>
+
+    <section class="tab-panel" id="tab-record" data-tab-panel="record" aria-labelledby="record-title" hidden>
+      <section class="page-intro"><p class="eyebrow">DAILY CHECK-IN</p><h2 id="record-title">睡眠を記録しよう</h2><p>毎日の小さな変化を残していこう。</p></section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">YOUR DAILY LOG</p><h2>今日の睡眠記録</h2></div><span class="date-pill" id="record-date"></span></div>
+        <form id="sleep-form">
+          <label for="hours">昨夜の睡眠時間</label>
+          <div class="hours-row"><input id="hours" type="number" min="0" max="24" step="0.5" value="7.5" required><span>時間</span></div>
+          <label for="sleepiness">日中の眠気</label>
+          <p class="hint">数字が大きいほど、眠気が強かったことを表すよ。</p>
+          <div class="scale" role="group" aria-label="日中の眠気">
+            <label><input type="radio" name="sleepiness" value="1"><span>1<br><small>なし</small></span></label>
+            <label><input type="radio" name="sleepiness" value="2"><span>2<br><small>少し</small></span></label>
+            <label><input type="radio" name="sleepiness" value="3" checked><span>3<br><small>ふつう</small></span></label>
+            <label><input type="radio" name="sleepiness" value="4"><span>4<br><small>強い</small></span></label>
+            <label><input type="radio" name="sleepiness" value="5"><span>5<br><small>とても</small></span></label>
+          </div>
+          <label for="memo">ひとことメモ <span class="optional">任意</span></label>
+          <textarea id="memo" rows="3" maxlength="120" placeholder="例：寝る前にスマホを長く見てしまった"></textarea>
+          <button class="primary-button" type="submit">記録を保存する <span>→</span></button>
+          <p class="status" id="save-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="tab-panel" id="tab-analysis" data-tab-panel="analysis" aria-labelledby="analysis-title" hidden>
+      <section class="page-intro"><p class="eyebrow">YOUR JOURNEY</p><h2 id="analysis-title">睡眠をふり返ろう</h2><p>記録を続けると、自分のリズムが見えてくるよ。</p></section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">LAST 7 RECORDS</p><h2>睡眠時間のグラフ</h2></div><span class="history-icon">▥</span></div>
+        <div id="sleep-chart" class="sleep-chart"><p class="empty">グラフを表示するには、まず睡眠を記録してね。</p></div>
+        <p class="chart-note">棒の高さは睡眠時間を表しています。</p>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">RECENT LOGS</p><h2>最近の記録</h2></div><span class="history-icon">☷</span></div>
+        <div id="history" class="history-list"><p class="empty">記録はまだありません。</p></div>
+      </section>
+    </section>
+
+    <section class="tab-panel" id="tab-grow" data-tab-panel="grow" aria-labelledby="grow-title" hidden>
+      <section class="page-intro"><p class="eyebrow">YOUR LITTLE ADVENTURE</p><h2 id="grow-title">育成・コレクション</h2><p>自分のペースで記録しながら、少しずつ集めていこう。</p></section>
+      <section class="panel grow-exp-panel">
+        <div class="section-heading"><div><p class="eyebrow">LEVEL &amp; EXPERIENCE</p><h2>今の成長</h2></div><span class="level-mark">✨</span></div>
+        <div class="level-line"><strong id="grow-level-number">Lv.1</strong><span id="grow-exp-total">0 EXP</span></div>
+        <div class="exp-track"><div id="grow-exp-fill" class="exp-fill"></div></div>
+        <p id="grow-exp-next" class="game-caption">次のレベルまであと300 EXP</p>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">YOUR JOURNEY</p><h2>記録の積み重ね</h2></div><span class="level-mark">✦</span></div>
+        <div class="game-stats"><div><strong id="streak-count">0日</strong><span>連続記録</span></div><div><strong id="record-count">0日</strong><span>累計記録</span></div><div><strong id="item-count">0個</strong><span>アイテム</span></div></div>
+        <p class="game-caption">連続記録が途切れても、これまでの経験値やレベルはそのまま残るよ。</p>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">ITEM BOX</p><h2>お助けアイテム</h2></div><span class="history-icon">🎁</span></div>
+        <p class="game-caption">累計5日記録するごとに、好きなアイテムを1つ選べるよ。</p>
+        <div id="item-reward" class="reward-box" hidden><strong>新しいアイテムを選ぼう！</strong><div class="choice-row"><button class="choice-button" data-choose-item="double">経験値2倍チケット</button><button class="choice-button" data-choose-item="streak">連続記録キープチケット</button></div></div>
+        <div id="item-inventory" class="inventory-list"><p class="empty">アイテムはまだありません。</p></div>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">CARD GACHA</p><h2>星空ガチャ</h2></div><span class="history-icon">🎴</span></div>
+        <p class="game-caption">累計7日記録するごとに1回引けるよ。ガチャは無料。カードは全5種類で、それぞれ同じ確率だよ。重複した場合は30 EXPを獲得するよ。</p>
+        <div class="gacha-status"><strong id="gacha-count">0回</strong><span id="gacha-progress">次のガチャまであと7日</span></div>
+        <button id="gacha-button" class="primary-button" type="button" disabled>ガチャを引く</button>
+        <p id="gacha-result" class="status" role="status" aria-live="polite"></p>
+        <div class="section-heading card-heading"><div><p class="eyebrow">MY CARDS</p><h2>所持カード <span id="card-count">0/3</span></h2></div></div>
+        <p class="game-caption">カードは持っている間ずっと効果が発動。4枚目を迎えるときは1枚を選んで交換するよ。</p>
+        <div id="card-inventory" class="card-grid"><p class="empty">カードはまだありません。</p></div>
+        <div id="card-replace" class="reward-box" hidden><strong id="replace-title">交換するカードを選んでね。</strong><div id="replace-options" class="replace-options"></div></div>
+      </section>
+    </section>
+
+
+    <div class="settings-overlay" id="settings-overlay" hidden aria-hidden="true">
+      <section class="settings-popover" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="settings-popover-head"><div><p class="eyebrow">PERSONALIZE YOUR SKY</p><h2 id="settings-title">設定</h2></div><button class="settings-close" id="settings-close" type="button" aria-label="設定を閉じる">×</button></div>
+        <div class="settings-menu" id="settings-menu">
+          <button class="settings-tile" type="button" data-settings-view="profile"><span class="settings-tile-icon">☾</span><strong>プロフィール</strong><small>レベル・記録の状況</small></button>
+          <button class="settings-tile" type="button" data-settings-view="collection"><span class="settings-tile-icon">🏆</span><strong>コレクション</strong><small>実績・バッジ・背景</small></button>
+          <button class="settings-tile" type="button" data-settings-view="app"><span class="settings-tile-icon">✧</span><strong>アプリ設定</strong><small>通知・アドバイス</small></button>
+          <button class="settings-tile" type="button" data-settings-view="data"><span class="settings-tile-icon">▤</span><strong>記録データ</strong><small>保存場所・データ管理</small></button>
+          <button class="settings-tile settings-tile-wide" type="button" data-settings-view="help"><span class="settings-tile-icon">?</span><strong>使い方・ヘルプ</strong><small>アプリの使い方を確認</small></button>
+        </div>
+      </section>
+    </div>
+    <section class="settings-page" id="settings-page" hidden aria-label="設定の詳細">
+      <button class="settings-return" id="settings-return" type="button">← 設定に戻る</button>
+      <div class="settings-page-heading"><p class="eyebrow">PERSONALIZE YOUR SKY</p><h2 id="settings-page-title">プロフィール</h2></div>
+      <div class="settings-page-content">
+          <div id="settings-view-profile" class="settings-view" hidden>
+            <h3>プロフィール</h3><p class="game-caption">これまでの記録と成長を確認できるよ。</p>
+            <div class="game-stats"><div><strong id="settings-level">Lv.1</strong><span>レベル</span></div><div><strong id="settings-exp">0</strong><span>経験値</span></div><div><strong id="settings-records">0日</strong><span>累計記録</span></div></div>
+          </div>
+          <div id="settings-view-collection" class="settings-view" hidden>
+            <h3>コレクション</h3><p class="game-caption">実績バッジと、解放した背景をまとめて確認できるよ。</p>
+            <h4>実績・バッジ</h4><div id="achievement-list" class="achievement-list"></div>
+            <h4>背景を変更</h4><p class="game-caption">レベルが上がると新しい星空が解放されるよ。</p><div id="background-list" class="background-list"></div>
+          </div>
+          <div id="settings-view-app" class="settings-view" hidden>
+            <h3>アプリ設定</h3><div class="settings-info-row"><strong>通知</strong><span>通知機能は今後追加予定です。</span></div>
+            <div class="settings-info-row"><strong>睡眠アドバイス</strong><span>ホーム画面の「アドバイスを見る」から確認できます。AI連携が未設定の場合はサンプルのアドバイスが表示されます。</span></div>
+          </div>
+          <div id="settings-view-data" class="settings-view" hidden>
+            <h3>記録データ</h3><div class="settings-info-row"><strong>保存場所</strong><span>睡眠記録と育成データは、現在このブラウザ内に保存されています。</span></div>
+            <div class="settings-info-row"><strong>端末間の同期</strong><span>今は別の端末やブラウザとは同期されません。バックアップ・復元機能は今後の追加予定です。</span></div>
+            <p class="game-caption">ブラウザのデータや閲覧履歴を消去すると、記録が消える場合があるので注意してね。</p>
+          </div>
+          <div id="settings-view-help" class="settings-view" hidden>
+            <h3>使い方・ヘルプ</h3><div class="settings-info-row"><strong>睡眠を記録</strong><span>「記録」タブで睡眠時間・日中の眠気・メモを入力して保存します。</span></div>
+            <div class="settings-info-row"><strong>ふり返り</strong><span>「分析」タブで最近の睡眠記録やグラフを確認できます。</span></div>
+            <div class="settings-info-row"><strong>育成</strong><span>記録で経験値やアイテムを獲得し、カードを集められます。</span></div>
+          </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-friends" data-tab-panel="friends" aria-labelledby="friends-title" hidden>
+      <section class="page-intro"><p class="eyebrow">GROW TOGETHER</p><h2 id="friends-title">友達と励まし合おう</h2><p>ひとりで頑張らず、仲間と一緒に続けよう。</p></section>
+      <section class="panel friends-panel">
+        <div class="section-heading"><div><p class="eyebrow">COMING LATER</p><h2>友達との記録共有</h2></div><span class="friend-icon">☆</span></div>
+        <p>友達との記録共有機能は、これから追加する予定だよ。</p>
+        <div class="privacy-note"><span>🔒</span><span>睡眠記録はプライベートな情報。共有機能を追加するときは、共有する項目と相手を自分で選べるようにするよ。</span></div>
+        <p class="fine-print">現在は友達の記録を見たり、送ったりする機能はまだありません。</p>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <button class="nav-button active" type="button" data-tab="home" aria-current="page"><span class="nav-icon">⌂</span><span>ホーム</span></button>
+    <button class="nav-button" type="button" data-tab="record"><span class="nav-icon">✎</span><span>記録</span></button>
+    <button class="nav-button" type="button" data-tab="analysis"><span class="nav-icon">▥</span><span>分析</span></button>
+    <button class="nav-button" type="button" data-tab="grow"><span class="nav-icon">✧</span><span>育成</span></button>
+    <button class="nav-button" type="button" data-tab="friends"><span class="nav-icon">♧</span><span>友達</span></button>
+  </nav>
+  <footer>ゆっくり、自分のペースで。 <span>✦</span></footer>
+  <script src="/static/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/static/service-worker.js").catch(console.warn));
+    }
+  </script>
+</body>
+</html>
